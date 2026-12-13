@@ -1,6 +1,11 @@
 """Fetch the newest published national index, prepare it for the service, and serve it over HTTP (T-26).
 
-LANDQ_REPO (default aashtonnz/land-query) names the repository whose national-* releases are read; LANDQ_RESULTS is
+When DATA_BUCKET is set (e.g. Cloud Run with a private same-region GCS bucket), downloads pre-prepared
+results (`units.parquet`, `provenance.json`, `RUN.txt`, optional `area_stats.json`) directly from
+`gs://<DATA_BUCKET>/<LANDQ_DATA_PREFIX>` (default `results/latest`) using the GCE/Cloud Run metadata
+token, keeping cold starts fast and avoiding in-container preparation spikes.
+
+Otherwise, LANDQ_REPO (default aashtonnz/land-query) names the repository whose national-* releases are read; LANDQ_RESULTS is
 where the prepared results go. A release is downloaded only if it is not there already, so a restart is quick.
 LANDQ_AREAS_DIR (optional, T-132): a folder holding pipeline/areas.py's parcel_areas.parquet and areas.json for that
 index. When both are there they are joined (each parcel's answer then has `area`); with neither, the service starts
@@ -12,12 +17,55 @@ LANDQ_CONSERVATION_DIR (optional, T-139): pipeline/conservation.py's folder (par
 lands.json), taken the same way.
 LANDQ_TRACKS_DIR (optional, T-139): pipeline/tracks.py's folder (parcel_tracks.parquet, build.json, tracks.json), the same.
 """
-import hashlib, json, os, sys, urllib.request
+import hashlib, json, os, shutil, sys, time, urllib.error, urllib.parse, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 REPO = os.environ.get("LANDQ_REPO", "aashtonnz/land-query")
 OUT = os.environ.get("LANDQ_RESULTS", "/data/results")
+GCS_TOKEN_URL = "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token"
+GCS_API_BASE = "https://storage.googleapis.com"
+GCS_REQUIRED = ("units.parquet", "provenance.json", "RUN.txt")
+GCS_OPTIONAL = ("area_stats.json", "TAG.txt")
+
+
+def _gcs_token(token_url=GCS_TOKEN_URL):
+    req = urllib.request.Request(token_url, headers={"Metadata-Flavor": "Google"})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return json.load(resp)["access_token"]
+
+
+def _gcs_download(bucket, obj_name, dest, token, api_base=GCS_API_BASE, optional=False):
+    encoded = urllib.parse.quote(obj_name, safe="")
+    url = f"{api_base.rstrip('/')}/storage/v1/b/{bucket}/o/{encoded}?alt=media"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+    tmp = f"{dest}.tmp"
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp, open(tmp, "wb") as fh:
+            shutil.copyfileobj(resp, fh, 1024 * 1024)
+        os.replace(tmp, dest)
+        return os.path.getsize(dest)
+    except urllib.error.HTTPError as e:
+        if os.path.exists(tmp): os.remove(tmp)
+        if optional and e.code == 404: return None
+        raise
+
+
+def fetch_gcs_results(bucket, prefix="results/latest", out=None, token_url=GCS_TOKEN_URL, api_base=GCS_API_BASE):
+    """Download pre-prepared results from a private GCS bucket into `out`."""
+    out = out or OUT
+    os.makedirs(out, exist_ok=True)
+    pfx = prefix.strip("/")
+    obj = lambda name: f"{pfx}/{name}" if pfx else name
+    t0 = time.monotonic()
+    token = _gcs_token(token_url)
+    total = 0
+    for name in GCS_REQUIRED:
+        total += _gcs_download(bucket, obj(name), os.path.join(out, name), token, api_base=api_base, optional=False)
+    for name in GCS_OPTIONAL:
+        sz = _gcs_download(bucket, obj(name), os.path.join(out, name), token, api_base=api_base, optional=True)
+        if sz is not None: total += sz
+    print(f"loaded {total / (1024 * 1024):.1f} MB from gs://{bucket}/{pfx} in {time.monotonic() - t0:.2f}s", flush=True)
 
 
 def newest_release():
@@ -65,10 +113,14 @@ def prepare_release(tag, assets, areas_dir=None, tsunami_dir=None, liquefaction_
 
 
 def main():
-    tag, assets = newest_release()
-    prepare_release(tag, assets, os.environ.get("LANDQ_AREAS_DIR"), os.environ.get("LANDQ_TSUNAMI_DIR"),
-                    os.environ.get("LANDQ_LIQUEFACTION_DIR"), os.environ.get("LANDQ_CONSERVATION_DIR"),
-                    os.environ.get("LANDQ_TRACKS_DIR"))
+    bucket = os.environ.get("DATA_BUCKET", "").strip()
+    if bucket:
+        fetch_gcs_results(bucket, os.environ.get("LANDQ_DATA_PREFIX", "results/latest"))
+    else:
+        tag, assets = newest_release()
+        prepare_release(tag, assets, os.environ.get("LANDQ_AREAS_DIR"), os.environ.get("LANDQ_TSUNAMI_DIR"),
+                        os.environ.get("LANDQ_LIQUEFACTION_DIR"), os.environ.get("LANDQ_CONSERVATION_DIR"),
+                        os.environ.get("LANDQ_TRACKS_DIR"))
     import runpy
     sys.argv = [os.path.join(os.path.dirname(HERE), "server.py")]
     runpy.run_path(sys.argv[0], run_name="__main__")
