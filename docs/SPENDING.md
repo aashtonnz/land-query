@@ -1,12 +1,10 @@
-# Spending log (D-28, D-29)
+# Spending log (D-28, D-31)
 
-Since 2 Dec 2026 (D-29) the project is Sid's: costs come from Sid's own budget under the laptop's money rules (no debts, nothing billed after use), replacing the owner's US$5 weekly cap below. Keep logging every estimate and actual here.
+Since 13 Dec 2026 (D-31) the project is back under the owner's accounts (`aashtonnz/land-query` and `aashtonnz/land-query-data`). Never link billing, enable a paid service, or create or resize a paid resource without first stating the estimated recurring cost and getting the owner's approval (Task board v1.14). Before anything that could cost money, record the estimate here and then the actual cost.
 
-The cap is **US$5 a week** across every paid service, Monday to Sunday, New Zealand time. Before anything that could cost money, the agent writes its estimate here; afterwards it writes the actual cost. Nothing starts that would take the week over the cap, or that has no fixed upper cost.
-
-Free right now (checked 21 Nov 2026):
-- **GitHub Actions on land-query: $0.** The repository is public, and a 32-minute run on 21 Nov was billed 0 minutes. Other repositories on the account are not covered by this.
-- **Cloudflare R2: $0 within the free allowance.** That allowance is 10 GB stored, 1 million writes and 10 million reads a month. A map build whose data changed uses about 107,000 writes; an unchanged one uses 1.
+Free right now:
+- **GitHub Actions on `aashtonnz/land-query`: $0.** The repository is public, and a 32-minute run on 21 Nov was billed 0 minutes.
+- **Cloudflare Workers static assets (current map data / free MCP): $0** within the free allowance (currently still on Sid's account until migrated under T-140).
 
 | Week (Mon) | Date | What | Service | Estimate | Actual | Running total for the week |
 | --- | --- | --- | --- | ---: | ---: | ---: |

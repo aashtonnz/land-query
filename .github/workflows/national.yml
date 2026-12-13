@@ -7,10 +7,9 @@ name: National index
 # with the key, small layers from the ArcGIS services once), and the shares read only those files, so they make no
 # requests to LINZ and can run 20 at once. Free: this code repository is public (D-24).
 #
-# Monthly (D-27): on the 3rd of each month it builds with the defaults. Publishing is on Sid's laptop since D-29
-# (service/laptop/national_publish.sh, before each weekly map publish): it compares the artifact with the current index
-# (national_compare.py), releases it in the private sidnetski-org/land-query-data if nothing moved further than a month of
-# LINZ changes explains, and draws the map from it; otherwise it waits for a person (--force after a look).
+# Monthly (D-27): on the 3rd of each month it builds with the defaults. Releases go to the private
+# aashtonnz/land-query-data (D-31) after national_compare.py checks; migrating the publish step off the legacy
+# laptop script (service/laptop/national_publish.sh) is tracked as T-141.
 
 on:
   schedule:

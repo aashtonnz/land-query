@@ -1,10 +1,10 @@
 # land-query
-> Area-queryable parcel facts for New Zealand, starting with Kāpiti Coast. Built from public data (LINZ, Kāpiti Coast District Council, Greater Wellington Regional Council). Every value carries its source, fetch time, licence and a fit-for-parcel flag.
+> Area-queryable land and building facts for New Zealand parcels, built from public government data. Every value carries its source, fetch time, licence, kind (published, derived or modelled) and a fit-for-parcel flag.
 
 - Repository: https://github.com/aashtonnz/land-query
-- Pipeline (fetch, compile and query one 1 km tile): ./pipeline/
+- Pipeline (national index, parcel reports, council builds): ./pipeline/
 - Sources, licences and column definitions: ./SOURCES.md
-- Example results with provenance: ./docs/findings/2026-11-06-inverse-queries.json
-- Query service (read-only MCP server, run locally): ./service/
+- Public map site: ./site/
+- Read-only MCP query services (local/hosted DuckDB and Cloudflare Workers free tier): ./service/
 
-Status: the whole Kāpiti Coast district is compiled (27,614 parcels). A read-only MCP query service exists (./service/) but is not offered publicly yet. The prototype in ./archive/ uses fictional data and is not a source of facts.
+Status: the national index covers about 2.47 million New Zealand parcels (LINZ data plus open council zoning and hazard layers), alongside deeper 1 m LiDAR builds for Kāpiti Coast and Porirua City. The public map and free MCP service exist; a hosted copy of the full query and export service is planned. The prototype in ./archive/ uses fictional data and is not a source of facts.
