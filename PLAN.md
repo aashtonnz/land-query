@@ -5,8 +5,8 @@ Full descriptions, progress history, and remaining work for open tasks on [`TASK
 ## Waiting on you
 
 - **T-140: Complete Sid disentanglement — domain, Cloudflare Workers, and API keys (D-31, D-32)**
-  Code and data repositories are back at `aashtonnz/land-query` and `aashtonnz/land-query-data`, and active code/workflow links now point there (2026-12-13). Remaining Sid tie-ins to cut completely:
-  - **Standalone domain:** Buy a standalone brand domain (e.g. `landquery.nz` or `landquery.io`, ~NZ$25–$40/yr), update `gh-pages/CNAME`, and replace `landquery.sidnetski.com` in `service/landquery.py`, `service/free/worker/src/index.js`, `site/terms.html`, `site/check_live.py`, and tests.
+  Code and data repositories are back at `aashtonnz/land-query` and `aashtonnz/land-query-data`, `totaralabs.com` is registered, and active code/tests/terms now point to `https://landquery.totaralabs.com` (2026-12-13). Remaining Sid tie-ins to cut completely:
+  - **DNS & GitHub Pages:** Add DNS-only `CNAME` `landquery.totaralabs.com` → `aashtonnz.github.io`, then switch `gh-pages/CNAME` off `landquery.sidnetski.com` and publish `docs.html` + updated `terms.html`/`index.html` to `gh-pages`.
   - **Cloudflare account:** Move full-country map data (`landquery-data`) and the free MCP Worker (`landquery-mcp`, `account_id` in `service/free/worker/wrangler.toml`) off Sid's Cloudflare account (`seal-relay.workers.dev`) onto your own Cloudflare account.
   - **GitHub secrets:** Replace `LINZ_API_KEY` and `STATSNZ_API_KEY` on `aashtonnz/land-query` with your own free Koordinates keys (currently Sid's keys from 2 Dec), and rotate `DATA_DEPLOY_KEY` if you want a clean slate.
 

@@ -16,7 +16,7 @@ from area_text import area_summary, SCOPES, SCOPE_COLS
 
 # the terms of use (T-138): information only, never advice; no warranty; liability nil (nothing is sold). The page is
 # site/terms.html, published with the map; `about` and GET / (server_text.HOME, the free Worker's HOME) link it
-TERMS_URL = "https://landquery.sidnetski.com/terms.html"
+TERMS_URL = "https://landquery.totaralabs.com/terms.html"
 MAX_ROWS = 500
 MAX_ROWS_ALL_COLUMNS = 100   # without a `columns` list, fewer rows: a full row is about 2.4 KB of JSON (T-52)
 MAX_CONDITIONS = 20
