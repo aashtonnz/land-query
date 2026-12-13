@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Land Query API, MCP documentation, examples, and early access for New Zealand and Australia parcel data.">
+<title>API &amp; Docs · Land Query</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f6b5f'/%3E%3Cpath d='M7 22L13 10l6 8 6-6v10H7z' fill='%23f3f5f2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --paper:#f3f5f2; --sheet:#ffffff; --sheet-alt:#eef2ee; --ink:#15211d; --muted:#53625c; --rule:#d2dbd5;
+  --accent:#0f6b5f; --accent-hover:#0b544b; --accent-soft:#d9ece7; --accent-ink:#ffffff;
+  --mark:#b4410d; --mark-soft:#fbe9e0;
+  --code-bg:#15201c; --code-ink:#e3ece7; --code-muted:#8da098;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --radius:6px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0e1412; --sheet:#141d19; --sheet-alt:#1a2520; --ink:#e3ebe7; --muted:#95a69f; --rule:#27342f;
+  --accent:#4fb8a6; --accent-hover:#67cbb9; --accent-soft:#163430; --accent-ink:#0b1714;
+  --mark:#fb923c; --mark-soft:#342014;
+  --code-bg:#0a0f0d; --code-ink:#e3ebe7; --code-muted:#7d9189;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --paper:#0e1412; --sheet:#141d19; --sheet-alt:#1a2520; --ink:#e3ebe7; --muted:#95a69f; --rule:#27342f;
+  --accent:#4fb8a6; --accent-hover:#67cbb9; --accent-soft:#163430; --accent-ink:#0b1714;
+  --mark:#fb923c; --mark-soft:#342014;
+  --code-bg:#0a0f0d; --code-ink:#e3ebe7; --code-muted:#7d9189;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--paper);color:var(--ink)}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.58;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-bottom:64px;
+}
+.wrap{max-width:1120px;margin:0 auto}
+.read{max-width:68ch}
+h1,h2,h3{font-family:var(--display);font-stretch:112%;text-wrap:balance;margin:0}
+h1{font-weight:800;font-size:clamp(2.1rem,4.6vw,3.35rem);letter-spacing:-.015em;line-height:1.05}
+h2{font-weight:800;font-size:clamp(1.45rem,2.6vw,1.85rem);letter-spacing:-.01em;line-height:1.15}
+h3{font-weight:600;font-size:1.05rem;line-height:1.25}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--accent-hover)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.label{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+
+/* Header */
+header.top{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  padding-block:18px;border-bottom:1px solid var(--rule);
+}
+.brand{
+  display:inline-flex;align-items:baseline;gap:10px;text-decoration:none;color:var(--ink);
+}
+.brand strong{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:1.05rem;letter-spacing:.01em}
+.brand span{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+nav.nav{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:.92rem}
+nav.nav a{text-decoration:none;color:var(--muted);padding-block:4px}
+nav.nav a:hover{color:var(--ink)}
+nav.nav a[aria-current="page"]{color:var(--ink);font-weight:600;border-bottom:2px solid var(--accent)}
+
+/* Hero */
+.hero{padding-block:44px 36px;display:grid;gap:20px}
+.hero .lede{font-size:1.14rem;line-height:1.58;color:var(--ink);max-width:64ch}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font-family:var(--body);font-size:.95rem;font-weight:600;line-height:1.2;
+  padding:11px 18px;border-radius:var(--radius);border:1px solid transparent;
+  text-decoration:none;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease;
+}
+.btn-primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:var(--accent-ink)}
+.btn-secondary{background:var(--sheet);color:var(--ink);border-color:var(--rule)}
+.btn-secondary:hover{background:var(--sheet-alt);border-color:var(--muted);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--accent);border-color:transparent;padding-inline:8px}
+.btn-ghost:hover{background:var(--accent-soft);color:var(--accent)}
+
+/* Figures strip */
+.figs{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden;
+  margin-top:8px;
+}
+.fig{background:var(--sheet);padding:16px 18px;display:grid;gap:4px}
+.fig b{font-family:var(--mono);font-size:1.45rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fig span{font-size:.84rem;color:var(--muted)}
+
+/* Sections */
+section{padding-block:40px;border-top:1px solid var(--rule)}
+.sec-head{display:grid;gap:8px;margin-bottom:20px}
+
+/* Split cards: exists now vs planned */
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.sheet{
+  background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);
+  padding:22px 24px;display:grid;gap:14px;align-content:start;
+}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.tag{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;
+  padding:3px 8px;border-radius:4px;white-space:nowrap;
+}
+.tag-live{background:var(--accent-soft);color:var(--accent)}
+.tag-plan{background:var(--mark-soft);color:var(--mark)}
+.checklist{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:.94rem}
+.checklist li{display:grid;grid-template-columns:16px 1fr;gap:10px;align-items:start}
+.checklist li::before{content:"—";font-family:var(--mono);color:var(--muted)}
+
+/* Interactive code tabs */
+.tabs-shell{
+  background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden;
+}
+.tablist{
+  display:flex;gap:0;overflow-x:auto;overflow-y:hidden;border-bottom:1px solid var(--rule);background:var(--sheet-alt);
+}
+.tablist button{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font-family:var(--body);font-size:.9rem;font-weight:600;
+  padding:12px 18px;cursor:pointer;white-space:nowrap;
+  box-shadow:inset 0 -2px 0 transparent;
+  transition:color .14s ease,background-color .14s ease;
+}
+.tablist button:hover{color:var(--ink)}
+.tablist button[aria-selected="true"]{
+  color:var(--ink);background:var(--sheet);box-shadow:inset 0 -2px 0 var(--accent);
+}
+.tabpanel{padding:20px 22px;display:grid;gap:14px}
+.tabpanel[hidden]{display:none}
+.code-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.copy-btn{
+  font-family:var(--mono);font-size:.78rem;padding:5px 11px;border-radius:4px;
+  background:var(--sheet-alt);color:var(--ink);border:1px solid var(--rule);cursor:pointer;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+pre.code{
+  margin:0;padding:16px 18px;border-radius:4px;background:var(--code-bg);color:var(--code-ink);
+  font-family:var(--mono);font-size:.84rem;line-height:1.55;overflow-x:auto;
+}
+pre.code .dim{color:var(--code-muted)}
+
+/* Reference table */
+.tablewrap{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);margin-top:20px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--mono);font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--sheet-alt)}
+
+/* Waitlist / interest form */
+.waitlist-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:24px;align-items:start}
+@media (max-width:840px){.waitlist-grid{grid-template-columns:minmax(0,1fr)}}
+form.interest-form{
+  background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);
+  padding:24px;display:grid;gap:20px;
+}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+legend{font-weight:600;font-size:.95rem;margin-bottom:4px;padding:0}
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt-card{
+  display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start;
+  padding:12px 14px;border:1px solid var(--rule);border-radius:var(--radius);
+  background:var(--paper);cursor:pointer;transition:border-color .14s ease,background-color .14s ease;
+}
+.opt-card:hover{border-color:var(--accent)}
+.opt-card:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt-card input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px}
+.opt-card strong{display:block;font-size:.92rem;color:var(--ink)}
+.opt-card small{display:block;font-size:.8rem;color:var(--muted);line-height:1.4;margin-top:2px}
+
+.field-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-size:.88rem;font-weight:600;color:var(--ink)}
+.field .hint{font-size:.8rem;color:var(--muted);font-weight:400}
+input[type="email"],input[type="text"],select,textarea{
+  width:100%;font:inherit;font-size:.94rem;color:var(--ink);
+  background:var(--paper);border:1px solid var(--rule);border-radius:4px;
+  padding:9px 11px;min-width:0;
+}
+textarea{min-height:92px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
+
+.form-msg{
+  padding:14px 16px;border-radius:var(--radius);border:1px solid var(--rule);background:var(--sheet-alt);
+  display:grid;gap:10px;font-size:.92rem;
+}
+.form-msg[hidden]{display:none}
+.form-msg.err{border-color:var(--mark);background:var(--mark-soft)}
+.form-msg.ok{border-color:var(--accent);background:var(--accent-soft)}
+.form-msg pre{
+  margin:0;padding:10px 12px;border-radius:4px;background:var(--sheet);border:1px solid var(--rule);
+  font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;word-break:break-word;
+}
+
+.aside-box{
+  background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius);
+  padding:22px 24px;display:grid;gap:14px;font-size:.93rem;
+}
+.aside-box ul{margin:0;padding-left:1.15em;display:grid;gap:8px;color:var(--muted)}
+.aside-box ul b{color:var(--ink)}
+
+footer{
+  padding-top:28px;border-top:1px solid var(--rule);color:var(--muted);font-size:.86rem;
+  display:grid;gap:8px;
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./">
+      <strong>Land Query</strong>
+      <span>NZTM2000 · NZVD2016</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="./">NZ Map</a>
+      <a href="docs.html" aria-current="page">API &amp; Docs</a>
+      <a href="#examples">Examples</a>
+      <a href="#waitlist">Early Access</a>
+      <a href="./#sources">Sources</a>
+      <a href="terms.html">Terms</a>
+      <a href="https://github.com/aashtonnz/land-query">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="label">Parcel database &amp; MCP API</div>
+      <h1>Queryable land facts for New Zealand — and Australia next.</h1>
+      <p class="lede">
+        Land Query joins public cadastral, elevation, hazard, walking, and statistical layers onto individual land parcels.
+        Query by parcel, bounding box, or district through a read-only Model Context Protocol (MCP) server or export filtered
+        CSV tables with full source, licence, and fetch-date provenance on every value.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#waitlist">Tell us what you need</a>
+        <a class="btn btn-secondary" href="./">Open the NZ map</a>
+        <a class="btn btn-ghost" href="#examples">Read API examples →</a>
+      </div>
+      <div class="figs" aria-label="Dataset summary">
+        <div class="fig"><b>2,469,407</b><span>NZ primary parcels indexed monthly</span></div>
+        <div class="fig"><b>13+</b><span>councils with open zoning &amp; hazards</span></div>
+        <div class="fig"><b>1 m</b><span>LINZ LiDAR terrain, sun, roof &amp; flow</span></div>
+        <div class="fig"><b>CC BY 4.0</b><span>open sources (walking distances ODbL 1.0)</span></div>
+      </div>
+    </div>
+
+    <section id="scope">
+      <div class="sec-head read">
+        <div class="label">What exists vs. what is planned</div>
+        <h2>Clear about what works today</h2>
+        <p class="muted">
+          Every value is marked <strong>published</strong>, <strong>derived</strong>, or <strong>modelled</strong>, and carries a fit-for-parcel flag.
+          Facts cover land and buildings only — never owner names or personal profiles.
+        </p>
+      </div>
+      <div class="split">
+        <div class="sheet">
+          <div class="sheet-head">
+            <h3>Available now</h3>
+            <span class="tag tag-live">Live / open</span>
+          </div>
+          <ul class="checklist">
+            <li><span><strong>Whole-country NZ map:</strong> 2.47 million primary parcels with LINZ boundaries, title counts, easements, 10 m slope/flow, walking distances, and area statistics.</span></li>
+            <li><span><strong>Open council zoning &amp; hazards:</strong> 13 councils' open district plan zones plus flood and coastal hazard layers (more open councils added in the next monthly build).</span></li>
+            <li><span><strong>Full 1 m LiDAR council builds:</strong> Kāpiti Coast (27,284 parcels, ~105 columns including three waters) and Porirua City (21,954 parcels, 94 columns), plus on-demand 1 m parcel reports.</span></li>
+            <li><span><strong>Read-only MCP server &amp; CSV export:</strong> Self-host locally or via Docker for parcel lookup, district/region filtering, and deterministic CSV exports with provenance sidecars.</span></li>
+            <li><span><strong>Open downloads:</strong> Monthly national index releases (Parquet) and OpenStreetMap walking distances (ODbL 1.0) on GitHub.</span></li>
+          </ul>
+        </div>
+        <div class="sheet">
+          <div class="sheet-head">
+            <h3>Planned — tell us what you want first</h3>
+            <span class="tag tag-plan">In progress</span>
+          </div>
+          <ul class="checklist">
+            <li><span><strong>Hosted full API &amp; MCP:</strong> Public HTTP/MCP endpoint for whole-district filtering, bulk CSV exports, and higher rate limits without running Docker yourself.</span></li>
+            <li><span><strong>On-demand 1 m LiDAR site reports:</strong> Instant address lookup returning winter sun hours, roof pitch/solar exposure, slope/cut-fill earthworks, and overland flow anywhere LINZ LiDAR exists (including Auckland and Wellington).</span></li>
+            <li><span><strong>Australia coverage:</strong> State-by-state expansion starting with NSW and Victoria (open statewide zoning, bushfire overlays, and cadastre).</span></li>
+            <li><span><strong>Building &amp; resource consents:</strong> Cleaned, parcel-matched consent activity feeds where licences and privacy law permit.</span></li>
+            <li><span><strong>Additional NZ council licences:</strong> Written open-licence confirmation from Auckland, Wellington City, and other councils.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="examples">
+      <div class="sec-head read">
+        <div class="label">API &amp; MCP reference</div>
+        <h2>Query parcels from AI agents or scripts</h2>
+        <p class="muted">
+          Start with <code class="mono">about</code> and <code class="mono">columns</code> to inspect exact column meanings,
+          licences, and fit-for-parcel flags. Empty values always mean unknown, never zero.
+        </p>
+      </div>
+
+      <div class="tabs-shell">
+        <div class="tablist" role="tablist" aria-label="Code examples">
+          <button type="button" role="tab" id="tab-mcp" aria-selected="true" aria-controls="panel-mcp">MCP (Claude / Agents)</button>
+          <button type="button" role="tab" id="tab-http" aria-selected="false" aria-controls="panel-http" tabindex="-1">HTTP JSON-RPC (curl)</button>
+          <button type="button" role="tab" id="tab-export" aria-selected="false" aria-controls="panel-export" tabindex="-1">District CSV Export (CLI)</button>
+          <button type="button" role="tab" id="tab-response" aria-selected="false" aria-controls="panel-response" tabindex="-1">Response Shape</button>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
+          <div class="code-bar">
+            <span class="muted">Run the read-only MCP server locally over the published national index or council results</span>
+            <button type="button" class="copy-btn" data-copy="code-mcp">Copy</button>
+          </div>
+          <pre class="code" id="code-mcp"><span class="dim"># 1. Install the service dependencies</span>
+pip install -r service/requirements.txt
+
+<span class="dim"># 2. Register with Claude Code (public mode serves licence-cleared columns only)</span>
+claude mcp add land-query \
+  --env LANDQ_RESULTS=$PWD/service/results \
+  --env LANDQ_AUDIENCE=public \
+  -- python3 $PWD/service/server.py
+
+<span class="dim"># Or run over streamable HTTP at /mcp (stateless JSON-RPC)</span>
+LANDQ_RESULTS=$PWD/service/results LANDQ_TRANSPORT=http python3 service/server.py</pre>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-http" aria-labelledby="tab-http" hidden>
+          <div class="code-bar">
+            <span class="muted">Search residential parcels ≥ 800 m² in a district or NZTM2000 bounding box</span>
+            <button type="button" class="copy-btn" data-copy="code-http">Copy</button>
+          </div>
+          <pre class="code" id="code-http">curl -sS -X POST http://127.0.0.1:8000/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "search",
+      "arguments": {
+        "district": "Kāpiti Coast District",
+        "where": [
+          {"column": "zone_class", "op": "=", "value": "residential"},
+          {"column": "area_m2", "op": ">=", "value": 800},
+          {"column": "flood_pct", "op": "=", "value": 0}
+        ],
+        "columns": ["address", "area_m2", "zone_class", "slope_deg_mean"],
+        "limit": 25
+      }
+    }
+  }'</pre>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
+          <div class="code-bar">
+            <span class="muted">Writes deterministic CSV + a sidecar text file containing query, SHA-256, sources, credits, and notices</span>
+            <button type="button" class="copy-btn" data-copy="code-export">Copy</button>
+          </div>
+          <pre class="code" id="code-export">cd service
+python3 -m export ./results sites.csv \
+  --columns address,zone_class,area_m2,liq_class \
+  --district "Kāpiti Coast District" \
+  --where '[{"column":"zone_class","op":"=","value":"residential"},{"column":"area_m2","op":">=","value":800}]'
+
+<span class="dim"># Output:
+#   sites.csv      (up to 5,000 rows per part; 1,000 with wide or note columns)
+#   sites.csv.txt  (sidecar with query JSON, CSV sha256, column definitions, licences &amp; notices)</span></pre>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-response" aria-labelledby="tab-response" hidden>
+          <div class="code-bar">
+            <span class="muted">Illustrative JSON structure showing per-column metadata and source provenance</span>
+            <button type="button" class="copy-btn" data-copy="code-response">Copy</button>
+          </div>
+          <pre class="code" id="code-response">{
+  "scope": {"level": "district", "code": "047", "name": "Kāpiti Coast District"},
+  "total": 412,
+  "rows": [
+    {
+      "unit_id": "EXAMPLE-ID",
+      "area_m2": 864.2,
+      "zone_class": "residential",
+      "slope_deg_mean": 1.8
+    }
+  ],
+  "columns": {
+    "area_m2": {
+      "kind": "published",
+      "fit_for_parcel": true,
+      "licence": "CC BY 4.0",
+      "sources": ["LINZ NZ Primary Parcels"]
+    },
+    "slope_deg_mean": {
+      "kind": "derived",
+      "fit_for_parcel": true,
+      "licence": "CC BY 4.0",
+      "sources": ["LINZ 10 m National DEM"]
+    }
+  },
+  "caution": "Information only, not advice. Check against the sources and district plan."
+}</pre>
+        </div>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Purpose</th>
+              <th>Key arguments &amp; limits</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">about</td>
+              <td>Dataset build date, parcel count, licence notes, council credits, and terms link</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td class="mono">columns</td>
+              <td>Lists every served column with its kind, plain meaning, sources, fit flag, and licence</td>
+              <td>Optional <code class="mono">contains</code> text filter</td>
+            </tr>
+            <tr>
+              <td class="mono">parcel</td>
+              <td>Full fact row for one parcel plus area context (SA2, town, district, NZDep2023 decile)</td>
+              <td>LINZ <code class="mono">parcel_id</code> or exact <code class="mono">appellation</code></td>
+            </tr>
+            <tr>
+              <td class="mono">search</td>
+              <td>Filter parcels by validated conditions (<code class="mono">= != &lt; &lt;= &gt; &gt;= in contains is_null not_null has_class</code>)</td>
+              <td><code class="mono">bbox</code> (up to 20 km), <code class="mono">district</code>, or <code class="mono">region</code>; up to 500 rows/call</td>
+            </tr>
+            <tr>
+              <td class="mono">export</td>
+              <td>Deterministic CSV + provenance sidecar (<code class="mono">.txt</code>) with credits and caveats for chosen columns</td>
+              <td>Public-cleared columns only; 5,000 rows/part (1,000 with note columns)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="waitlist">
+      <div class="sec-head read">
+        <div class="label">Early access &amp; feedback</div>
+        <h2>Tell us what you actually need</h2>
+        <p class="muted">
+          We are deciding which hosted features and regions to prioritise next across New Zealand and Australia.
+          Tell us what would save you real time or be worth paying for.
+        </p>
+      </div>
+
+      <div class="waitlist-grid">
+        <form class="interest-form" id="interest-form" data-endpoint="" novalidate>
+          <fieldset>
+            <legend>What are you interested in?</legend>
+            <div class="opt-grid">
+              <label class="opt-card">
+                <input type="checkbox" name="interest" value="Hosted Pro API / MCP">
+                <span>
+                  <strong>Hosted Pro API &amp; MCP</strong>
+                  <small>Higher limits, full-district search, API keys</small>
+                </span>
+              </label>
+              <label class="opt-card">
+                <input type="checkbox" name="interest" value="Bulk CSV exports">
+                <span>
+                  <strong>Bulk CSV exports</strong>
+                  <small>Filtered parcel lists with provenance sidecars</small>
+                </span>
+              </label>
+              <label class="opt-card">
+                <input type="checkbox" name="interest" value="1 m LiDAR site reports">
+                <span>
+                  <strong>1 m LiDAR site reports</strong>
+                  <small>Sun hours, roof planes, slope/cut-fill, flow</small>
+                </span>
+              </label>
+              <label class="opt-card">
+                <input type="checkbox" name="interest" value="Australia coverage (NSW/VIC/QLD)">
+                <span>
+                  <strong>Australia coverage</strong>
+                  <small>NSW, Victoria, or Queensland parcels &amp; zoning</small>
+                </span>
+              </label>
+              <label class="opt-card">
+                <input type="checkbox" name="interest" value="Building & resource consents">
+                <span>
+                  <strong>Building &amp; resource consents</strong>
+                  <small>Cleaned consent feeds and area alerts</small>
+                </span>
+              </label>
+              <label class="opt-card">
+                <input type="checkbox" name="interest" value="Other custom dataset">
+                <span>
+                  <strong>Something else</strong>
+                  <small>Describe the dataset or query below</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="region">Region</label>
+              <select id="region" name="region">
+                <option value="New Zealand">New Zealand</option>
+                <option value="Australia — NSW">Australia — NSW</option>
+                <option value="Australia — Victoria">Australia — Victoria</option>
+                <option value="Australia — Queensland / other">Australia — Queensland / other</option>
+                <option value="Both New Zealand & Australia">Both New Zealand &amp; Australia</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="role">Role <span class="hint">(optional)</span></label>
+              <select id="role" name="role">
+                <option value="">Prefer not to say</option>
+                <option value="Software or AI builder">Software or AI builder</option>
+                <option value="Property developer / builder">Property developer / builder</option>
+                <option value="Architect / planner / surveyor">Architect / planner / surveyor</option>
+                <option value="Property investor / buyer">Property investor / buyer</option>
+                <option value="Researcher / analyst">Researcher / analyst</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="question">What question or workflow are you trying to solve?</label>
+            <textarea id="question" name="question" placeholder="Example: find residential parcels over 600 m² outside flood zones in Canterbury, or call an MCP tool from our agent for NSW addresses."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="email">Email <span class="hint">(optional — only used when a live signup endpoint is active; omitted from public GitHub links)</span></label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="you@company.co.nz">
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="submit-btn">Send request</button>
+            <span class="muted" id="form-note" style="font-size:.85rem">No spam. Nothing is billed here.</span>
+          </div>
+
+          <div class="form-msg" id="form-result" role="status" aria-live="polite" hidden></div>
+        </form>
+
+        <aside class="aside-box">
+          <h3>How we use this</h3>
+          <p class="muted">
+            Land Query is built openly from public government data. Right now the NZ map and open downloads are free while we learn which hosted tools and regions matter most.
+          </p>
+          <ul>
+            <li><b>New Zealand:</b> Tell us which councils, hazard layers, or 1 m LiDAR measures you need most.</li>
+            <li><b>Australia:</b> Tell us which state (NSW, Victoria, Queensland) and use case would make you switch.</li>
+            <li><b>Self-serve first:</b> Any future paid tier will be plain, self-serve pricing with clear provenance and terms.</li>
+            <li><b>Privacy:</b> We never collect homeowner profiles or sell contact details.</li>
+          </ul>
+          <p class="muted">
+            Prefer public discussion? Open an issue directly on <a href="https://github.com/aashtonnz/land-query/issues">github.com/aashtonnz/land-query</a>.
+          </p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <a href="./">NZ Map</a> ·
+      <a href="./#sources">Sources &amp; licences</a> ·
+      <a href="terms.html">Terms of use</a> ·
+      <a href="https://github.com/aashtonnz/land-query">Source code</a>
+    </div>
+    <div class="read">
+      Information only, never advice. Not a substitute for a LIM, title search, survey, or council records.
+      Derived and modelled values are estimates from public data; check against the sources before relying on them.
+      Contains LINZ data (CC BY 4.0), Stats NZ data (CC BY 4.0), NZDep2023 (University of Otago, CC BY 4.0), open council
+      zoning and hazard layers (CC BY 4.0), and OpenStreetMap-derived walking distances (ODbL 1.0).
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  // Accessible tabs for API / MCP examples
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function activate(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { activate(tab); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        activate(next);
+        next.focus();
+      }
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      if (!el || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.textContent).then(function () {
+        var prev = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = prev; }, 1600);
+      });
+    });
+  });
+
+  // Interest / waitlist form: submits JSON if data-endpoint is configured, otherwise prepares a clean GitHub issue + copyable summary
+  var form = document.getElementById('interest-form');
+  var result = document.getElementById('form-result');
+  var submitBtn = document.getElementById('submit-btn');
+
+  function showBox(kind, html) {
+    result.className = 'form-msg ' + kind;
+    result.innerHTML = html;
+    result.hidden = false;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var interests = Array.prototype.slice.call(form.querySelectorAll('input[name="interest"]:checked')).map(function (el) { return el.value; });
+    var region = form.region.value;
+    var role = form.role.value;
+    var question = form.question.value.trim();
+    var email = form.email.value.trim();
+
+    if (!interests.length && !question) {
+      showBox('err', '<strong>Pick at least one option or describe what you need</strong> so we know what to build next.');
+      return;
+    }
+
+    var endpoint = (form.getAttribute('data-endpoint') || '').trim();
+    var publicSummary = [
+      'Interests: ' + (interests.length ? interests.join(', ') : '(not specified)'),
+      'Region: ' + region,
+      role ? ('Role: ' + role) : null,
+      question ? ('\nWorkflow / question:\n' + question) : null
+    ].filter(Boolean).join('\n');
+
+    if (endpoint) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+      fetch(endpoint, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify({interests: interests, region: region, role: role, question: question, email: email || undefined})
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        form.reset();
+        showBox('ok', '<strong>Recorded.</strong> Thanks for telling us what you need — we will use this to prioritise what ships next' + (email ? ' and reply when it is ready.' : '.'));
+      }).catch(function () {
+        showBox('err', '<strong>Could not reach the signup endpoint right now.</strong> Please try again or copy your request below.<pre>' + esc(publicSummary) + '</pre>');
+      }).finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send request';
+      });
+      return;
+    }
+
+    // Static-site fallback before a hosted form endpoint is wired: never put personal email into a public GitHub issue URL
+    var title = 'Interest: ' + (interests[0] || 'Land Query') + ' (' + region + ')';
+    var issueUrl = 'https://github.com/aashtonnz/land-query/issues/new?title=' +
+      encodeURIComponent(title) + '&body=' + encodeURIComponent(publicSummary);
+    var emailNote = email
+      ? '<div class="muted" style="font-size:.82rem">Your email address is omitted from the public GitHub link below for privacy.</div>'
+      : '';
+
+    showBox('ok',
+      '<strong>Ready to send.</strong> Static signup is open via GitHub issues until the hosted API endpoint goes live.' +
+      emailNote +
+      '<pre id="prepared-summary">' + esc(publicSummary) + '</pre>' +
+      '<div class="actions">' +
+        '<a class="btn btn-primary" href="' + issueUrl + '" target="_blank" rel="noopener">Open pre-filled GitHub request</a>' +
+        '<button type="button" class="btn btn-secondary" id="copy-summary-btn">Copy summary</button>' +
+      '</div>'
+    );
+
+    var copyBtn = document.getElementById('copy-summary-btn');
+    if (copyBtn && navigator.clipboard) {
+      copyBtn.addEventListener('click', function () {
+        navigator.clipboard.writeText(publicSummary).then(function () {
+          copyBtn.textContent = 'Copied';
+        });
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>
