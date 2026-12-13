@@ -14,9 +14,9 @@
 # LIVE_URL: the live /mcp (default the workers.dev one). LQ_PYTHON: the venv's python (a worktree has none of its own).
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); lq=$(cd "$here/../../.." && pwd); res=$(cd "$1" && pwd)
-W=${WRANGLER:-$HOME/work/seal-relay/node_modules/.bin/wrangler}
+W=${WRANGLER:-wrangler}
 PY=${LQ_PYTHON:-$lq/.venv/bin/python3}
-LIVE_URL=${LIVE_URL:-https://landquery-mcp.seal-relay.workers.dev/mcp}
+LIVE_URL=${LIVE_URL:?set LIVE_URL to the Worker /mcp URL (e.g. https://landquery-mcp.<account>.workers.dev/mcp)}
 PORT=8799
 WAIT=${LQ_LIVE_WAIT:-180}; POLL=${LQ_LIVE_POLL:-5}; CONFIRM=${LQ_LIVE_CONFIRM:-3}
 [ "${LQ_FREE_DEPLOY:-}" = yes ] || { echo "not deploying: set LQ_FREE_DEPLOY=yes"; exit 1; }

@@ -1,0 +1,161 @@
+name: Publish map site (Cloudflare + GitHub Pages)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional national-* release tag (defaults to newest public release)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Build and test only without deploying to Cloudflare or gh-pages"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SITE_URL: https://landquery.totaralabs.com
+      LQ_DATA_URL: ${{ vars.LQ_DATA_URL }}
+      LQ_RESULTS_REMOTE: data
+      LQ_FULL: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required Cloudflare configuration
+        if: ${{ inputs.dry_run != true }}
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          [ -n "${CF_TOKEN}" ] || { echo "::error::Set CLOUDFLARE_API_TOKEN secret (Workers Scripts: Edit)"; exit 1; }
+          [ -n "${CF_ACCOUNT}" ] || { echo "::error::Set CLOUDFLARE_ACCOUNT_ID secret"; exit 1; }
+          [ -n "${LQ_DATA_URL}" ] || { echo "::error::Set LQ_DATA_URL repo variable (e.g. https://landquery-data.<subdomain>.workers.dev)"; exit 1; }
+
+      - uses: ./.github/actions/data-repo
+        with:
+          key: ${{ secrets.DATA_DEPLOY_KEY }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Python build dependencies
+        run: python3 -m pip install --quiet duckdb numpy pandas pyarrow shapely requests
+
+      - name: Run site unit tests
+        run: |
+          python3 site/test_docs.py
+          python3 site/test_site.py
+
+      - name: Download newest public national index (and walking distances if published)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG}"
+          if [ -z "${TAG}" ]; then
+            TAG="$(gh api 'repos/aashtonnz/land-query/releases?per_page=100' \
+              --jq '[.[] | select((.tag_name | startswith("national-")) and (.draft | not))][0].tag_name')"
+          fi
+          [ -n "${TAG}" ] && [ "${TAG}" != "null" ] || { echo "::error::No national-* release found"; exit 1; }
+          echo "Using national release: ${TAG}"
+          mkdir -p /tmp/lq-national
+          gh release download "${TAG}" -R aashtonnz/land-query \
+            -p index.parquet -p provenance.json -p run.json \
+            -D /tmp/lq-national
+
+          WALK_TAG="$(gh api 'repos/aashtonnz/land-query/releases?per_page=100' \
+            --jq '[.[] | select((.tag_name | startswith("walking-")) and (.draft | not))][0].tag_name')"
+          if [ -n "${WALK_TAG}" ] && [ "${WALK_TAG}" != "null" ]; then
+            echo "Using walking release: ${WALK_TAG}"
+            mkdir -p /tmp/lq-walk
+            gh release download "${WALK_TAG}" -R aashtonnz/land-query -p parcel_walk.parquet -D /tmp/lq-walk || true
+          fi
+
+      - name: Build whole-country map site
+        run: |
+          set -euo pipefail
+          export LQ_NATIONAL=/tmp/lq-national
+          if [ -s /tmp/lq-walk/parcel_walk.parquet ]; then
+            export LQ_WALK=/tmp/lq-walk/parcel_walk.parquet
+          fi
+          if [ -z "${LQ_DATA_URL}" ]; then
+            export LQ_DATA_URL="https://dry-run.example.invalid"
+          fi
+          python3 site/build_map.py /tmp/lq-site
+          BUILD="$(cat /tmp/lq-site/BUILD.txt)"
+          echo "build=${BUILD}" >> "${GITHUB_OUTPUT}"
+          grep -q "builds/${BUILD}/" /tmp/lq-site/index.html
+          echo "Built map release ${BUILD}"
+
+      - name: Deploy static map data to Cloudflare Workers Static Assets (free tier)
+        if: ${{ inputs.dry_run != true }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          ./service/data-worker/deploy.sh /tmp/lq-site
+          BUILD="$(cat /tmp/lq-site/BUILD.txt)"
+          for i in $(seq 1 30); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "${LQ_DATA_URL%/}/builds/${BUILD}/meta.json" || true)"
+            [ "${code}" = "200" ] && break
+            sleep 10
+          done
+          [ "${code}" = "200" ] || { echo "::error::Data host returned HTTP ${code} for builds/${BUILD}/meta.json"; exit 1; }
+          acao="$(curl -s --retry 5 --retry-all-errors --retry-delay 2 -D - -o /dev/null \
+            -H "Origin: ${SITE_URL}" "${LQ_DATA_URL%/}/builds/${BUILD}/meta.json" \
+            | tr -d '\r' | sed -n 's/^access-control-allow-origin: //Ip')"
+          [ -n "${acao}" ] || { echo "::error::Data host answered without CORS header"; exit 1; }
+
+      - name: Publish map page to gh-pages
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          set -euo pipefail
+          BUILD="$(cat /tmp/lq-site/BUILD.txt)"
+          git fetch origin gh-pages
+          git worktree add /tmp/lq-pages FETCH_HEAD
+          cp /tmp/lq-site/index.html /tmp/lq-site/map.js /tmp/lq-site/earcut.min.js \
+             /tmp/lq-site/docs.html /tmp/lq-site/terms.html /tmp/lq-site/BUILD.txt /tmp/lq-pages/
+          [ -f /tmp/lq-pages/CNAME ] && [ -f /tmp/lq-pages/.nojekyll ] || { echo "::error::CNAME or .nojekyll missing"; exit 1; }
+          git -C /tmp/lq-pages add -A
+          if git -C /tmp/lq-pages diff --cached --quiet; then
+            echo "gh-pages unchanged"
+          else
+            git -C /tmp/lq-pages -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" \
+              commit -m "Map: whole country build ${BUILD} (Cloudflare Workers static assets)"
+            git -C /tmp/lq-pages push origin HEAD:gh-pages
+          fi
+
+      - name: Verify live map and data host end-to-end
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          set -euo pipefail
+          BUILD="$(cat /tmp/lq-site/BUILD.txt)"
+          live=""
+          for i in $(seq 1 40); do
+            if curl -sf "${SITE_URL}/?nocache=${RANDOM}" | grep -q "${BUILD}"; then
+              live=1
+              break
+            fi
+            sleep 10
+          done
+          [ -n "${live}" ] || { echo "::error::${SITE_URL} did not serve build ${BUILD} within 400s"; exit 1; }
+          python3 site/check_live.py /tmp/lq-site "${SITE_URL}"

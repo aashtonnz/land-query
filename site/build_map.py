@@ -229,8 +229,9 @@ def fill_from_national(row, old):
 
 def results(branch):
     d = tempfile.mkdtemp()
-    subprocess.run(["git", "fetch", "-q", "origin", branch], cwd=ROOT, check=True)
-    tar = subprocess.run(["git", "archive", f"origin/{branch}", "results"], cwd=ROOT, check=True, capture_output=True).stdout
+    remote = os.environ.get("LQ_RESULTS_REMOTE", "origin")
+    subprocess.run(["git", "fetch", "-q", remote, branch], cwd=ROOT, check=True)
+    tar = subprocess.run(["git", "archive", f"{remote}/{branch}", "results"], cwd=ROOT, check=True, capture_output=True).stdout
     subprocess.run(["tar", "-x", "-C", d], input=tar, check=True)
     return os.path.join(d, "results")
 
