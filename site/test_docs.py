@@ -18,6 +18,7 @@ def test_docs_page_has_required_sections_notices_and_links():
         'href="./"',
         'href="terms.html"',
         'href="https://github.com/aashtonnz/land-query"',
+        "https://api.landquery.totaralabs.com/mcp",
         'id="examples"',
         'id="waitlist"',
         'id="interest-form"',
