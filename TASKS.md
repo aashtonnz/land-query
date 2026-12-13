@@ -13,7 +13,7 @@ Standing priorities:
 ## Doing (at most 3)
 
 ## Waiting on you
-- T-140: Complete Sid disentanglement — buy a standalone brand domain (e.g. `landquery.nz` or `landquery.io`, ~NZ$25–$40/yr), move map/MCP Cloudflare Workers onto your Cloudflare account, and replace `LINZ_API_KEY` / `STATSNZ_API_KEY` (and optionally `DATA_DEPLOY_KEY`) on `aashtonnz/land-query` with your own keys (D-31, D-32). Raised 2026-12-13.
+- T-140: Complete Sid disentanglement — `totaralabs.com` registered and repo code updated to `landquery.totaralabs.com` (2026-12-13); remaining: add DNS `CNAME` `landquery` → `aashtonnz.github.io` (then I flip `gh-pages`), move map/MCP Cloudflare Workers onto your Cloudflare account, and replace `LINZ_API_KEY` / `STATSNZ_API_KEY` on `aashtonnz/land-query` with your own keys (D-31, D-32). Raised 2026-12-13.
 - T-126: Approve GCP Cloud Run hosting for the full DuckDB query + CSV export API via `aashtonnz/infrastructure` (`modules/cloud-run-gcp/`, 2 GB RAM, hard `max_instances` cap, scale-to-zero ~NZ$0–$2/mo at low traffic; [proposal](docs/proposals/2026-11-16-hosted-service.md)). Raised 2026-11-16.
 - T-35: Send drafted licence-confirmation emails to Auckland, Wellington City, KCDC, and GWRC ([drafts](docs/drafts/2026-11-18-council-licence-requests.md)); optional before launch, biggest NZ zoning gain if Auckland opens up. Raised 2026-11-06.
 - T-83: Run the next full Kāpiti rebuild (free on GitHub Actions) to publish the `unmapped_structure_m2` LiDAR warning column (D-19) when ready to batch it. Raised 2026-11-09.

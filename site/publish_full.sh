@@ -5,7 +5,7 @@
 # 2. the data (about 14,000 files) to Cloudflare Workers static assets (service/data-worker/deploy.sh);
 # 3. checks the data answers at its new address before the page points at it;
 # 4. the page (index.html, map.js, earcut.min.js, terms.html, BUILD.txt; CNAME and .nojekyll kept) to the gh-pages branch of the
-#    public repository, which GitHub Pages serves at landquery.sidnetski.com;
+#    public repository, which GitHub Pages serves at landquery.totaralabs.com;
 # 5. waits until the live page names the new build.
 # Paths: LQ (this clone), LQ_NATIONAL (the national index folder), OUT (build folder), PAGES (gh-pages checkout).
 set -euo pipefail
@@ -23,7 +23,7 @@ STATS=${LQ_AREA_STATS:-$(dirname "$AREAS")}
 OUT=${OUT:-$HOME/work/projects/landquery-build-full}
 PAGES=${PAGES:-$HOME/work/projects/landquery-pages}
 DATA_URL=${LQ_DATA_URL:-https://landquery-data.seal-relay.workers.dev}
-SITE_URL=${SITE_URL:-https://landquery.sidnetski.com}
+SITE_URL=${SITE_URL:-https://landquery.totaralabs.com}
 # one publish at a time (2026-12-03: a timer started during a hand-run publish and began deleting its build folder)
 exec 9>"$HOME/.local/state/claude/landquery-publish.lock"
 flock -n 9 || { echo "another map publish is running: not starting a second"; exit 1; }

@@ -1,6 +1,6 @@
 # The weekly map publish, on Sid's laptop
 
-The map page (gh-pages branch, landquery.sidnetski.com) and its whole-country data (Cloudflare Workers static
+The map page (gh-pages branch, landquery.totaralabs.com) and its whole-country data (Cloudflare Workers static
 assets, service/data-worker) are built and published from Sid's laptop by `site/publish_full.sh`, not by Actions
 (the old pages.yml, which aimed at the owner's R2 plan, is gone; no keys on GitHub).
 

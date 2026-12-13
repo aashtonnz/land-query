@@ -66,7 +66,7 @@ def get(url):
     return r.stdout
 
 
-def main(site, site_url="https://landquery.sidnetski.com"):
+def main(site, site_url="https://landquery.totaralabs.com"):
     fails = []
     build = open(os.path.join(site, "BUILD.txt")).read().strip()
     page = get(f"{site_url}/?nocache={random.randrange(10**9)}").decode()

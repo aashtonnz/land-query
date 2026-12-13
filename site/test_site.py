@@ -649,7 +649,7 @@ def test_the_map_links_the_terms_of_use_and_the_build_and_publish_carry_them():
     assert pub.index("grep -q CONTACT_ADDRESS") < pub.index("PREV=$OUT.prev")       # checked before any build or deploy
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), "service"))
     import landquery
-    assert landquery.TERMS_URL.endswith("/terms.html") and "landquery.sidnetski.com" in pub   # the page's address on the site
+    assert landquery.TERMS_URL.endswith("/terms.html") and "landquery.totaralabs.com" in pub   # the page's address on the site
 
 
 def run_publish_if_changed(missing=(), runs=1):

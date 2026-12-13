@@ -1008,7 +1008,7 @@ def test_the_host_image_holds_every_pipeline_module_the_service_imports():
 def test_about_and_get_slash_carry_the_terms_of_use():
     """T-138: the query services link the terms of use from `about` and from GET / (the hosted service had no GET /)."""
     import asyncio, importlib, landquery
-    assert landquery.TERMS_URL == "https://landquery.sidnetski.com/terms.html"
+    assert landquery.TERMS_URL == "https://landquery.totaralabs.com/terms.html"
     lq = LandQuery(fixture(), "public")
     assert lq.about()["terms"] == landquery.TERMS_URL and "not advice" in lq.about()["caution"]
     try: out = national_fixture()
