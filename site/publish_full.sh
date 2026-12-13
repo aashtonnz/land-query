@@ -92,7 +92,7 @@ if [ "${1:-}" != --no-build ]; then
     || { echo "site tests or map build failed: not publishing; the end of $OUT/build.log:"; tail -n 25 "$OUT/build.log"; exit 1; }   # it exited silently before (5 Dec)
 fi
 if [ "${1:-}" = --no-build ]; then   # the page code from this clone, stamped with its hash so browsers fetch it again
-  cp "$LQ/site/map.js" "$OUT/site/map.js"; cp "$LQ/site/terms.html" "$OUT/site/terms.html"
+  cp "$LQ/site/map.js" "$OUT/site/map.js"; cp "$LQ/site/terms.html" "$OUT/site/terms.html"; cp "$LQ/site/docs.html" "$OUT/site/docs.html"
   sed -i -E "s/map\.js\?v=[0-9a-zA-Z]+/map.js?v=$(sha256sum "$OUT/site/map.js" | cut -c1-12)/" "$OUT/site/index.html"
 fi
 build=$(cat "$OUT/site/BUILD.txt")
@@ -112,7 +112,7 @@ acao=$(curl -s --retry 5 --retry-all-errors --retry-delay 2 -D - -o /dev/null -H
 cd "$PAGES"
 git "${gh_auth[@]}" pull -q --ff-only origin gh-pages
 git rm -rq --ignore-unmatch data
-cp "$OUT/site/index.html" "$OUT/site/map.js" "$OUT/site/earcut.min.js" "$OUT/site/terms.html" "$OUT/site/BUILD.txt" .
+cp "$OUT/site/index.html" "$OUT/site/map.js" "$OUT/site/earcut.min.js" "$OUT/site/docs.html" "$OUT/site/terms.html" "$OUT/site/BUILD.txt" .
 [ -f CNAME ] && [ -f .nojekyll ] || { echo "CNAME or .nojekyll missing in the Pages checkout"; exit 1; }
 before_page=$(git rev-parse HEAD)
 git add -A
