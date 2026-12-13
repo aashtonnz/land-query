@@ -134,6 +134,7 @@ jobs:
           git worktree add /tmp/lq-pages FETCH_HEAD
           cp /tmp/lq-site/index.html /tmp/lq-site/map.js /tmp/lq-site/earcut.min.js \
              /tmp/lq-site/docs.html /tmp/lq-site/terms.html /tmp/lq-site/BUILD.txt /tmp/lq-pages/
+          if [ -f /tmp/lq-site/llms.txt ]; then cp /tmp/lq-site/llms.txt /tmp/lq-pages/llms.txt; fi
           [ -f /tmp/lq-pages/CNAME ] && [ -f /tmp/lq-pages/.nojekyll ] || { echo "::error::CNAME or .nojekyll missing"; exit 1; }
           git -C /tmp/lq-pages add -A
           if git -C /tmp/lq-pages diff --cached --quiet; then

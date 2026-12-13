@@ -1,10 +1,11 @@
 # land-query
-> Area-queryable land and building facts for New Zealand parcels, built from public government data. Every value carries its source, fetch time, licence, kind (published, derived or modelled) and a fit-for-parcel flag.
+> Area-queryable land and building facts for New Zealand parcels, built from open government data. Every value carries its source, fetch time, licence, kind (published, derived or modelled) and a fit-for-parcel flag.
 
+- Public map: https://landquery.totaralabs.com/
+- API & MCP docs + early-access waitlist (NZ & Australia): https://landquery.totaralabs.com/docs.html
+- Hosted read-only MCP endpoint (Streamable HTTP JSON-RPC): https://api.landquery.totaralabs.com/mcp
+- Terms of use: https://landquery.totaralabs.com/terms.html
 - Repository: https://github.com/aashtonnz/land-query
-- Pipeline (national index, parcel reports, council builds): ./pipeline/
-- Sources, licences and column definitions: ./SOURCES.md
-- Public map site: ./site/
-- Read-only MCP query services (local/hosted DuckDB and Cloudflare Workers free tier): ./service/
+- Sources, licences and column definitions: https://github.com/aashtonnz/land-query/blob/main/SOURCES.md
 
-Status: the national index covers about 2.47 million New Zealand parcels (LINZ data plus open council zoning and hazard layers), alongside deeper 1 m LiDAR builds for Kāpiti Coast and Porirua City. The public map and free MCP service exist; a hosted copy of the full query and export service is planned. The prototype in ./archive/ uses fictional data and is not a source of facts.
+Status: covers ~2.47 million New Zealand primary parcels (LINZ parcels, titles counted, building outlines, addresses, road frontage, coast distance, easements, 10 m terrain/slope/flow, plus open council zoning and flood/coastal hazard layers) alongside 1 m LiDAR deep builds for Kāpiti Coast and Porirua City. The public map and hosted DuckDB/MCP API (`about`, `columns`, `parcel`, `search`, `export`) are live. Information only, not advice; empty values mean unknown, never zero. The prototype in ./archive/ uses fictional data and is not a source of facts.
