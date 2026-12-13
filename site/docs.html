@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Land Query API, MCP documentation, examples, and early access for New Zealand and Australia parcel data.">
+<meta name="description" content="Open parcel and terrain facts for 2.47 million New Zealand parcels — interactive map, live MCP/HTTP API, CSV exports, and NZ/Australia early access.">
+<link rel="canonical" href="https://landquery.totaralabs.com/docs.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://landquery.totaralabs.com/docs.html">
+<meta property="og:title" content="Land Query — Open NZ Parcel &amp; Terrain API, MCP &amp; Map">
+<meta property="og:description" content="Query 2.47M New Zealand parcels with LINZ boundaries, 10 m / 1 m LiDAR slope &amp; sun, open zoning, and hazards — every value linked to its source and licence.">
+<meta name="twitter:card" content="summary">
 <title>API &amp; Docs · Land Query</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f6b5f'/%3E%3Cpath d='M7 22L13 10l6 8 6-6v10H7z' fill='%23f3f5f2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -692,16 +698,16 @@ python3 -m export ./results sites.csv \
       return;
     }
 
-    // Static-site fallback before a hosted form endpoint is wired: never put personal email into a public GitHub issue URL
+    // Static-site fallback before a direct form endpoint is wired: never put personal email into a public GitHub issue URL
     var title = 'Interest: ' + (interests[0] || 'Land Query') + ' (' + region + ')';
-    var issueUrl = 'https://github.com/aashtonnz/land-query/issues/new?title=' +
+    var issueUrl = 'https://github.com/aashtonnz/land-query/issues/new?labels=interest&title=' +
       encodeURIComponent(title) + '&body=' + encodeURIComponent(publicSummary);
     var emailNote = email
       ? '<div class="muted" style="font-size:.82rem">Your email address is omitted from the public GitHub link below for privacy.</div>'
       : '';
 
     showBox('ok',
-      '<strong>Ready to send.</strong> Static signup is open via GitHub issues until the hosted API endpoint goes live.' +
+      '<strong>Ready to send.</strong> Requests are currently collected via GitHub issues (or copy the summary below).' +
       emailNote +
       '<pre id="prepared-summary">' + esc(publicSummary) + '</pre>' +
       '<div class="actions">' +
