@@ -37,7 +37,7 @@ jobs:
           node-version: "22"
 
       - name: Install Python test dependencies
-        run: python3 -m pip install --quiet "mcp==2.3.0" duckdb numpy pandas pyarrow shapely requests uvicorn
+        run: python3 -m pip install --quiet -r pipeline/requirements.txt "mcp==2.3.0" uvicorn pyarrow
 
       - name: Run site, startup, and service unit tests
         run: |
