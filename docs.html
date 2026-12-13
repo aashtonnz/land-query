@@ -282,7 +282,7 @@ footer{
             <li><span><strong>Whole-country NZ map:</strong> 2.47 million primary parcels with LINZ boundaries, title counts, easements, 10 m slope/flow, walking distances, and area statistics.</span></li>
             <li><span><strong>Open council zoning &amp; hazards:</strong> 13 councils' open district plan zones plus flood and coastal hazard layers (more open councils added in the next monthly build).</span></li>
             <li><span><strong>Full 1 m LiDAR council builds:</strong> Kāpiti Coast (27,284 parcels, ~105 columns including three waters) and Porirua City (21,954 parcels, 94 columns), plus on-demand 1 m parcel reports.</span></li>
-            <li><span><strong>Read-only MCP server &amp; CSV export:</strong> Self-host locally or via Docker for parcel lookup, district/region filtering, and deterministic CSV exports with provenance sidecars.</span></li>
+            <li><span><strong>Hosted HTTP/MCP API &amp; CSV export:</strong> Public read-only MCP endpoint at <code class="mono">https://api.landquery.totaralabs.com/mcp</code> (<code class="mono">about</code>, <code class="mono">columns</code>, <code class="mono">parcel</code>, <code class="mono">search</code>, <code class="mono">export</code>) — or self-host locally / via Docker.</span></li>
             <li><span><strong>Open downloads:</strong> Monthly national index releases (Parquet) and OpenStreetMap walking distances (ODbL 1.0) on GitHub.</span></li>
           </ul>
         </div>
@@ -292,7 +292,7 @@ footer{
             <span class="tag tag-plan">In progress</span>
           </div>
           <ul class="checklist">
-            <li><span><strong>Hosted full API &amp; MCP:</strong> Public HTTP/MCP endpoint for whole-district filtering, bulk CSV exports, and higher rate limits without running Docker yourself.</span></li>
+            <li><span><strong>Commercial API tiers &amp; bulk extracts:</strong> Paid API keys with higher rate limits, area-ladder district/region filtering, and scheduled CSV/Parquet extracts.</span></li>
             <li><span><strong>On-demand 1 m LiDAR site reports:</strong> Instant address lookup returning winter sun hours, roof pitch/solar exposure, slope/cut-fill earthworks, and overland flow anywhere LINZ LiDAR exists (including Auckland and Wellington).</span></li>
             <li><span><strong>Australia coverage:</strong> State-by-state expansion starting with NSW and Victoria (open statewide zoning, bushfire overlays, and cadastre).</span></li>
             <li><span><strong>Building &amp; resource consents:</strong> Cleaned, parcel-matched consent activity feeds where licences and privacy law permit.</span></li>
@@ -307,7 +307,8 @@ footer{
         <div class="label">API &amp; MCP reference</div>
         <h2>Query parcels from AI agents or scripts</h2>
         <p class="muted">
-          Start with <code class="mono">about</code> and <code class="mono">columns</code> to inspect exact column meanings,
+          Connect directly to <code class="mono">https://api.landquery.totaralabs.com/mcp</code> (public, read-only, 60 req/min per IP)
+          or self-host from the repository. Start with <code class="mono">about</code> and <code class="mono">columns</code> to inspect exact column meanings,
           licences, and fit-for-parcel flags. Empty values always mean unknown, never zero.
         </p>
       </div>
@@ -322,29 +323,28 @@ footer{
 
         <div class="tabpanel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
           <div class="code-bar">
-            <span class="muted">Run the read-only MCP server locally over the published national index or council results</span>
+            <span class="muted">Connect Claude Code or any Streamable HTTP MCP client directly — no local setup required</span>
             <button type="button" class="copy-btn" data-copy="code-mcp">Copy</button>
           </div>
-          <pre class="code" id="code-mcp"><span class="dim"># 1. Install the service dependencies</span>
-pip install -r service/requirements.txt
+          <pre class="code" id="code-mcp"><span class="dim"># Connect directly to the hosted public MCP endpoint (Streamable HTTP)</span>
+claude mcp add --transport http land-query https://api.landquery.totaralabs.com/mcp
 
-<span class="dim"># 2. Register with Claude Code (public mode serves licence-cleared columns only)</span>
+<span class="dim"># Or self-host locally over stdio (public mode serves licence-cleared columns only)</span>
+pip install -r service/requirements.txt
 claude mcp add land-query \
   --env LANDQ_RESULTS=$PWD/service/results \
   --env LANDQ_AUDIENCE=public \
-  -- python3 $PWD/service/server.py
-
-<span class="dim"># Or run over streamable HTTP at /mcp (stateless JSON-RPC)</span>
-LANDQ_RESULTS=$PWD/service/results LANDQ_TRANSPORT=http python3 service/server.py</pre>
+  -- python3 $PWD/service/server.py</pre>
         </div>
 
         <div class="tabpanel" role="tabpanel" id="panel-http" aria-labelledby="tab-http" hidden>
           <div class="code-bar">
-            <span class="muted">Search residential parcels ≥ 800 m² in a district or NZTM2000 bounding box</span>
+            <span class="muted">Live example: search residential parcels ≥ 800 m² in a Christchurch NZTM2000 bounding box</span>
             <button type="button" class="copy-btn" data-copy="code-http">Copy</button>
           </div>
-          <pre class="code" id="code-http">curl -sS -X POST http://127.0.0.1:8000/mcp \
+          <pre class="code" id="code-http">curl -sS -X POST https://api.landquery.totaralabs.com/mcp \
   -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
   -d '{
     "jsonrpc": "2.0",
     "id": 1,
@@ -352,14 +352,13 @@ LANDQ_RESULTS=$PWD/service/results LANDQ_TRANSPORT=http python3 service/server.p
     "params": {
       "name": "search",
       "arguments": {
-        "district": "Kāpiti Coast District",
+        "bbox": [1568000, 5178000, 1573000, 5183000],
         "where": [
           {"column": "zone_class", "op": "=", "value": "residential"},
-          {"column": "area_m2", "op": ">=", "value": 800},
-          {"column": "flood_pct", "op": "=", "value": 0}
+          {"column": "area_m2", "op": ">=", "value": 800}
         ],
-        "columns": ["address", "area_m2", "zone_class", "slope_deg_mean"],
-        "limit": 25
+        "columns": ["address", "area_m2", "zone_class", "slope_mean_deg"],
+        "limit": 10
       }
     }
   }'</pre>
@@ -372,7 +371,7 @@ LANDQ_RESULTS=$PWD/service/results LANDQ_TRANSPORT=http python3 service/server.p
           </div>
           <pre class="code" id="code-export">cd service
 python3 -m export ./results sites.csv \
-  --columns address,zone_class,area_m2,liq_class \
+  --columns address,zone_class,area_m2,slope_mean_deg \
   --district "Kāpiti Coast District" \
   --where '[{"column":"zone_class","op":"=","value":"residential"},{"column":"area_m2","op":">=","value":800}]'
 
@@ -387,28 +386,30 @@ python3 -m export ./results sites.csv \
             <button type="button" class="copy-btn" data-copy="code-response">Copy</button>
           </div>
           <pre class="code" id="code-response">{
-  "scope": {"level": "district", "code": "047", "name": "Kāpiti Coast District"},
   "total": 412,
+  "count": 10,
   "rows": [
     {
       "unit_id": "EXAMPLE-ID",
-      "area_m2": 864.2,
-      "zone_class": "residential",
-      "slope_deg_mean": 1.8
+      "values": {
+        "area_m2": 864.2,
+        "zone_class": "residential",
+        "slope_mean_deg": 1.8
+      }
     }
   ],
   "columns": {
     "area_m2": {
       "kind": "published",
-      "fit_for_parcel": true,
-      "licence": "CC BY 4.0",
-      "sources": ["LINZ NZ Primary Parcels"]
+      "fit": "fit for parcel",
+      "licence_cleared": true,
+      "sources": ["parcels"]
     },
-    "slope_deg_mean": {
+    "slope_mean_deg": {
       "kind": "derived",
-      "fit_for_parcel": true,
-      "licence": "CC BY 4.0",
-      "sources": ["LINZ 10 m National DEM"]
+      "fit": "use with caution",
+      "licence_cleared": true,
+      "sources": ["parcels", "elevation"]
     }
   },
   "caution": "Information only, not advice. Check against the sources and district plan."
