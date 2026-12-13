@@ -13,16 +13,14 @@ Standing priorities:
 ## Doing (at most 3)
 
 ## Waiting on you
-- T-140: Complete Sid disentanglement — `totaralabs.com` registered and repo code updated to `landquery.totaralabs.com` (2026-12-13); remaining: add DNS `CNAME` `landquery` → `aashtonnz.github.io` (then I flip `gh-pages`), move map/MCP Cloudflare Workers onto your Cloudflare account, and replace `LINZ_API_KEY` / `STATSNZ_API_KEY` on `aashtonnz/land-query` with your own keys (D-31, D-32). Raised 2026-12-13.
-- T-126: Approve GCP Cloud Run hosting for the full DuckDB query + CSV export API via `aashtonnz/infrastructure` (`modules/cloud-run-gcp/`, 2 GB RAM, hard `max_instances` cap, scale-to-zero ~NZ$0–$2/mo at low traffic; [proposal](docs/proposals/2026-11-16-hosted-service.md)). Raised 2026-11-16.
+- T-140: Complete Sid disentanglement — `landquery.totaralabs.com` DNS + `gh-pages` live and `api.landquery.totaralabs.com` CNAME created on Porkbun (2026-12-13); remaining: verify `totaralabs.com` in Cloud Run Domain Mappings (to bind `api.landquery.totaralabs.com`), move map/MCP Cloudflare Workers onto your Cloudflare account, and replace `LINZ_API_KEY` / `STATSNZ_API_KEY` on `aashtonnz/land-query` with your own keys (D-31, D-32). Raised 2026-12-13.
 - T-35: Send drafted licence-confirmation emails to Auckland, Wellington City, KCDC, and GWRC ([drafts](docs/drafts/2026-11-18-council-licence-requests.md)); optional before launch, biggest NZ zoning gain if Auckland opens up. Raised 2026-11-06.
 - T-83: Run the next full Kāpiti rebuild (free on GitHub Actions) to publish the `unmapped_structure_m2` LiDAR warning column (D-19) when ready to batch it. Raised 2026-11-09.
 
 ## Next (in order, at most about 10)
-- T-143: Draft `modules/cloud-run-gcp/` and `apps/land-query/` in `aashtonnz/infrastructure` (pre-prepared parquet in GCS, hard `max_instances` cap, `app = "land-query"` billing label; no paid apply until `T-126` approval).
 - T-141: Replace remaining legacy Sid-laptop map/refresh scripts (`site/publish_full.sh`, `site/walk_refresh.sh`, `service/laptop/`) once your Cloudflare account and domain are set (`T-140`). Step 1 (`national.yml` compare-and-publish in GitHub Actions) done 2026-12-13.
 - T-144: Gate — 30-day post-launch demand review (D-32): review real usage, API traffic, and waitlist/interest signups across NZ and Australia; pick the winning paid wedge (and spin up NZ Ltd + Merchant of Record) or pivot to Australia / park.
-- T-138: Publish `site/terms.html` and `site/docs.html` live on the new standalone domain (`T-140`), wire a live signup endpoint into `docs.html` (`data-endpoint`), and update liability terms before charging.
+- T-138: Enable Enforce HTTPS once GitHub Pages finishes issuing the `landquery.totaralabs.com` cert, wire a live signup endpoint into `docs.html` (`data-endpoint`), and update liability terms before charging.
 
 ## Planned (after Next, by phase)
 Frozen until post-launch demand review (`T-144`, D-32) — details in [`PLAN.md`](PLAN.md):
@@ -47,6 +45,7 @@ Frozen until post-launch demand review (`T-144`, D-32) — details in [`PLAN.md`
 - GNS strong-motion and GeoNet shake-map ingestion after M4.5+ earthquakes.
 
 ## Done (last two weeks, newest first)
+- T-126 & T-143: Deployed full DuckDB + CSV export MCP API to GCP Cloud Run (`https://land-query-h7g7cdmi5q-uw.a.run.app`, `us-west1`, 1 vCPU / 2 GiB, scale-to-zero, hard cap `max_instances = 2`, ~NZ$0–$2/mo inside Always Free quota) via `aashtonnz/infrastructure` (`modules/cloud-run-gcp/`, `apps/land-query/`, `deploy-land-query.yml`), added fast GCS startup loading (`service/host/start.py`, `test_start.py`), and verified live `/health`, `/`, and `/mcp` (`2,469,407` parcels, 58 public columns, Wellington search). 2026-12-13.
 - T-142: Built public launch, API/MCP documentation, examples, and NZ/Australia waitlist page at [`site/docs.html`](site/docs.html), wired into `site/map.html`, `site/terms.html`, `site/build_map.py`, and `site/publish_full.sh`, with automated tests ([`site/test_docs.py`](site/test_docs.py)) and live desktop/mobile browser QA. 2026-12-13.
 - T-141 (step 1) & D-32: Recorded commercial launch-and-validate plan (`D-32`), froze speculative pre-launch layers, restored `national_compare.py` + `publish` job inside [`.github/workflows/national.yml`](.github/workflows/national.yml) (zero laptop dependency), and re-enabled the monthly `National index` workflow ([PR #2](https://github.com/aashtonnz/land-query/pull/2)). 2026-12-13.
 - Return to `aashtonnz` accounts and sync working practices to entry 44: updated 12 code/workflow/site/test files from `sidnetski-org` to `aashtonnz`, recorded D-31, updated `AGENTS.md`/`STYLE.md`/`README.md`/`SPENDING.md`, moved open-task detail to `PLAN.md`, and archived Done items older than two weeks to [`TASKS-archive.md`](TASKS-archive.md) ([PR #1](https://github.com/aashtonnz/land-query/pull/1)). 2026-12-13.
