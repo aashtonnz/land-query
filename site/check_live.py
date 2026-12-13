@@ -71,7 +71,10 @@ def main(site, site_url="https://landquery.totaralabs.com"):
     build = open(os.path.join(site, "BUILD.txt")).read().strip()
     page = get(f"{site_url}/?nocache={random.randrange(10**9)}").decode()
     if build not in page: fails.append(f"live page does not name build {build}")
-    data = f"{(os.environ.get('LQ_DATA_URL') or 'https://landquery-data.seal-relay.workers.dev').rstrip('/')}/builds/{build}/"
+    data_base = (os.environ.get("LQ_DATA_URL") or "").strip().rstrip("/")
+    if not data_base:
+        raise SystemExit("set LQ_DATA_URL to the Cloudflare Workers data host (e.g. https://landquery-data.<account>.workers.dev)")
+    data = f"{data_base}/builds/{build}/"
     if data not in page: fails.append(f"live page does not point at {data}")
     v = f"?v={build}"
     meta = json.load(open(os.path.join(site, "data", "meta.json")))

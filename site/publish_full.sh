@@ -22,12 +22,12 @@ TRACKS=${LQ_TRACKS:-$HOME/work/projects/land-query-tracks/parcel_tracks.parquet}
 STATS=${LQ_AREA_STATS:-$(dirname "$AREAS")}
 OUT=${OUT:-$HOME/work/projects/landquery-build-full}
 PAGES=${PAGES:-$HOME/work/projects/landquery-pages}
-DATA_URL=${LQ_DATA_URL:-https://landquery-data.seal-relay.workers.dev}
+DATA_URL=${LQ_DATA_URL:?set LQ_DATA_URL to your Cloudflare Workers data host (e.g. https://landquery-data.<account>.workers.dev)}
 SITE_URL=${SITE_URL:-https://landquery.totaralabs.com}
 # one publish at a time (2026-12-03: a timer started during a hand-run publish and began deleting its build folder)
-exec 9>"$HOME/.local/state/claude/landquery-publish.lock"
+exec 9>"${TMPDIR:-/tmp}/landquery-publish.lock"
 flock -n 9 || { echo "another map publish is running: not starting a second"; exit 1; }
-gh_auth=(-c credential.helper= -c "credential.helper=!f() { echo username=x-access-token; echo password=\$(vault get 'github oauth sidnetski'); }; f")
+gh_auth=()
 
 # the terms of use (T-138) go out with the page; never with their contact address still a placeholder
 if grep -q CONTACT_ADDRESS "$LQ/site/terms.html"; then

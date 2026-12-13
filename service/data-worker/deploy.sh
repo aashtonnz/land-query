@@ -14,5 +14,9 @@ cat > "$here/public/_headers" <<'H'
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=31536000, immutable
 H
-cd "$here" && "${WRANGLER:-$HOME/work/seal-relay/node_modules/.bin/wrangler}" deploy
+if [ -n "${WRANGLER:-}" ]; then
+  cd "$here" && "$WRANGLER" deploy
+else
+  cd "$here" && npx --yes wrangler deploy
+fi
 echo "deployed build $build ($n files)"
