@@ -1061,6 +1061,7 @@ def main():
     open(os.path.join(OUT, "index.html"), "w").write(page)
     shutil.copy(os.path.join(here, "map.js"), os.path.join(OUT, "map.js"))
     shutil.copy(os.path.join(here, "terms.html"), os.path.join(OUT, "terms.html"))   # T-138, linked from the footer
+    shutil.copy(os.path.join(here, "docs.html"), os.path.join(OUT, "docs.html"))     # T-142, API docs & waitlist page
     shutil.copy(os.path.join(here, "vendor", "earcut-2.2.4.min.js"), os.path.join(OUT, "earcut.min.js"))
     open(os.path.join(OUT, ".nojekyll"), "w").write("")
     size = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT) for f in fs)
