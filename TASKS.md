@@ -13,12 +13,12 @@ Standing priorities:
 ## Doing (at most 3)
 
 ## Waiting on you
-- T-140: Complete Sid disentanglement — `https://landquery.totaralabs.com` HTTPS live (Enforce HTTPS on), `api.landquery.totaralabs.com` mapped to Cloud Run, `DATA_DEPLOY_KEY` rotated (both old Sid deploy keys revoked), and Sid Cloudflare references removed (2026-12-13); remaining: add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `LQ_DATA_URL` to run `.github/workflows/site-publish.yml` onto your Cloudflare account, and replace `LINZ_API_KEY` / `STATSNZ_API_KEY` on `aashtonnz/land-query` & `aashtonnz/land-query-data` with your own keys before 3 Jan (D-31, D-32). Raised 2026-12-13.
+- T-140: Complete Sid disentanglement — `https://landquery.totaralabs.com` (map, docs, terms, `llms.txt`) and `https://api.landquery.totaralabs.com/mcp` live over HTTPS, `DATA_DEPLOY_KEY` rotated (both old Sid deploy keys revoked), and Sid Cloudflare references removed (2026-12-13); remaining: add `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `LQ_DATA_URL` to run `.github/workflows/site-publish.yml` onto your Cloudflare account, and replace `LINZ_API_KEY` / `STATSNZ_API_KEY` on `aashtonnz/land-query` & `aashtonnz/land-query-data` with your own keys before 3 Jan (D-31, D-32). Raised 2026-12-13.
 - T-35: Send drafted licence-confirmation emails to Auckland, Wellington City, KCDC, and GWRC ([drafts](docs/drafts/2026-11-18-council-licence-requests.md)); optional before launch, biggest NZ zoning gain if Auckland opens up. Raised 2026-11-06.
 - T-83: Run the next full Kāpiti rebuild (free on GitHub Actions) to publish the `unmapped_structure_m2` LiDAR warning column (D-19) when ready to batch it. Raised 2026-11-09.
 
 ## Next (in order, at most about 10)
-- T-141: Run [`.github/workflows/site-publish.yml`](.github/workflows/site-publish.yml) once your Cloudflare credentials are added (`T-140`), and retire remaining legacy laptop scripts (`site/walk_refresh.sh`, `service/laptop/`). Steps 1 (`national.yml` Actions publish) & 2 (`site-publish.yml` Actions map deploy) done 2026-12-13.
+- T-141: Run [`.github/workflows/site-publish.yml`](.github/workflows/site-publish.yml) once your Cloudflare credentials are added (`T-140`, dry-run verified green in 9m51s on 2026-12-13), and retire remaining legacy laptop scripts (`site/walk_refresh.sh`, `service/laptop/`). Steps 1 (`national.yml` Actions publish) & 2 (`site-publish.yml` Actions map deploy) done 2026-12-13.
 - T-144: Gate — 30-day post-launch demand review (D-32): review real usage, API traffic, and waitlist/interest signups across NZ and Australia; pick the winning paid wedge (and spin up NZ Ltd + Merchant of Record) or pivot to Australia / park.
 - T-138: Wire a live signup endpoint into `docs.html` (`data-endpoint`), and update liability terms before charging (`https://landquery.totaralabs.com/terms.html` & `/docs.html` live over HTTPS 2026-12-13).
 
