@@ -4,15 +4,15 @@ Full descriptions, progress history, and remaining work for open tasks on [`TASK
 
 ## Waiting on you
 
-- **T-140: Migrate domain, Cloudflare Workers, and secrets off Sid's accounts (D-31)**
-  Code and data repositories are back at `aashtonnz/land-query` and `aashtonnz/land-query-data`, and code/workflow links now point there (2026-12-13). Still tied to Sid's accounts:
-  - GitHub Pages (`gh-pages/CNAME`) and `TERMS_URL` (`service/landquery.py`, `service/free/worker/src/index.js`, `site/terms.html`, `site/publish_full.sh`, `site/check_live.py`) still point to `https://landquery.sidnetski.com`. Choose whether to switch Pages to `https://aashtonnz.github.io/land-query/` or a custom domain you control.
-  - Full-country map data (`landquery-data.seal-relay.workers.dev`) and the free MCP Worker (`landquery-mcp.seal-relay.workers.dev`, `account_id` in `service/free/worker/wrangler.toml`) still run on Sid's Cloudflare account. Migrate to your Cloudflare account or replace when ready.
-  - Confirm `LINZ_API_KEY`, `STATSNZ_API_KEY`, and `DATA_DEPLOY_KEY` secrets on `aashtonnz/land-query` are yours and working for the next scheduled workflow runs.
+- **T-140: Complete Sid disentanglement — domain, Cloudflare Workers, and API keys (D-31, D-32)**
+  Code and data repositories are back at `aashtonnz/land-query` and `aashtonnz/land-query-data`, and active code/workflow links now point there (2026-12-13). Remaining Sid tie-ins to cut completely:
+  - **Standalone domain:** Buy a standalone brand domain (e.g. `landquery.nz` or `landquery.io`, ~NZ$25–$40/yr), update `gh-pages/CNAME`, and replace `landquery.sidnetski.com` in `service/landquery.py`, `service/free/worker/src/index.js`, `site/terms.html`, `site/check_live.py`, and tests.
+  - **Cloudflare account:** Move full-country map data (`landquery-data`) and the free MCP Worker (`landquery-mcp`, `account_id` in `service/free/worker/wrangler.toml`) off Sid's Cloudflare account (`seal-relay.workers.dev`) onto your own Cloudflare account.
+  - **GitHub secrets:** Replace `LINZ_API_KEY` and `STATSNZ_API_KEY` on `aashtonnz/land-query` with your own free Koordinates keys (currently Sid's keys from 2 Dec), and rotate `DATA_DEPLOY_KEY` if you want a clean slate.
 
 - **T-126: Host the full query and export service**
-  [Proposal](docs/proposals/2026-11-16-hosted-service.md) (updated 2026-12-13 under D-31). Ready in code: stateless MCP over HTTP with rate limiting, district/region scope, CSV export with sidecar (`REPORT.md`), and a container (`service/host/Dockerfile`) that serves the newest published national index. Service review (16 Nov) done and serious findings fixed ([findings](docs/findings/2026-11-16-service-review.md)).
-  - **Recommended option (D-31):** GCP Cloud Run via `aashtonnz/infrastructure` (`modules/cloud-run-gcp/`, 2 GB RAM, hard `max_instances` cap, scale-to-zero ~NZ$0–$2/mo at low traffic), pre-preparing the ~240 MB parquet into GCS so cold starts take a few seconds.
+  [Proposal](docs/proposals/2026-11-16-hosted-service.md) (updated 2026-12-13 under D-31/D-32). Ready in code: stateless MCP over HTTP with rate limiting, district/region scope, CSV export with sidecar (`REPORT.md`), and a container (`service/host/Dockerfile`) that serves the newest published national index. Service review (16 Nov) done and serious findings fixed ([findings](docs/findings/2026-11-16-service-review.md)).
+  - **Recommended option (D-31):** GCP Cloud Run via `aashtonnz/infrastructure` (`modules/cloud-run-gcp/`, 2 GB RAM, hard `max_instances` cap, scale-to-zero ~NZ$0–$2/mo at low traffic, `app = "land-query"` billing label), pre-preparing the ~240 MB parquet into GCS so cold starts take a few seconds.
   - **Alternatives:** Fly.io (~US$12/mo always-on, 2 GB) or Hetzner (~€5/mo with VM upkeep). Do not co-locate on the existing `e2-micro` Personal Suite VM (1 GB RAM, Tailscale-only).
 
 - **T-35: Confirm council licences in writing**
@@ -25,10 +25,21 @@ Full descriptions, progress history, and remaining work for open tasks on [`TASK
 - **T-83: Next full Kāpiti rebuild**
   Adds the LiDAR warning column (`unmapped_structure_m2`, D-19) and restores parcel 3818065's values. Free on GitHub Actions since the repo is public (D-24). Batch with the next change needing new source data, or trigger on demand.
 
-## Next
+## Next (Launch bar, D-32)
 
-- **T-141: Move scheduled builds and publishes off Sid's laptop scripts (D-31)**
-  Replace the legacy `service/laptop/` timers and scripts (`national_publish.sh`, `site/publish_full.sh`, `site/walk_refresh.sh`, plus monthly fetch timers for tsunami, liquefaction, conservation land, and DOC tracks) — which assume `gh-sid`, `vault`, and local paths on Sid's laptop — with GitHub Actions workflows or an owner-run workflow targeting `aashtonnz/land-query` and `aashtonnz/land-query-data`.
+- **T-141: Replace legacy Sid-laptop publish/refresh scripts with GitHub Actions (D-31, D-32)**
+  Step 1: restore the compare-and-publish job directly in `.github/workflows/national.yml` (publishing stripped `national-*` releases directly to `aashtonnz/land-query` with `github.token` — zero extra secrets, zero laptop, automatically consumed by `service/host/start.py`) and re-enable `national.yml` before the 3 Jan build. Step 2: once the new Cloudflare account/domain (`T-140`) is ready, move map/free-MCP deploys off `site/publish_full.sh` and `service/laptop/`.
+
+- **T-142: Public launch/docs/examples page + interest/waitlist form (D-32)**
+  Build a clean, calm, Style-guide-v1.2 landing and API/MCP documentation page beside the live map: clear examples of parcel lookups, area search, and CSV export, plain disclaimers ("compiled public facts, not advice / not a LIM"), and a lightweight self-serve interest/waitlist form letting visitors pick what they'd pay for (Pro API, bulk district CSV exports, 1 m LiDAR site reports, consents data, Australia NSW/VIC early access) plus an open "what do you need?" note.
+
+- **T-143: Cloud Run module & `apps/land-query/` in `aashtonnz/infrastructure` (D-31, D-32)**
+  Draft reusable `modules/cloud-run-gcp/` (hard `max_instances` cap, scale-to-zero, OTel/standard logging, mandatory `app`/`env`/`tier`/`managed_by` labels, GCS bucket for pre-prepared parquet) and `apps/land-query/` in `aashtonnz/infrastructure`. Do not link billing or run `tofu apply` until `T-126` is approved.
+
+- **T-144: Gate — 30-day post-launch demand review (D-32)**
+  Thirty days after public launch, review real map/API usage and waitlist/interest responses across NZ and Australia. If one wedge shows clear pull, spin up an NZ Ltd company (~NZ$130) + Merchant of Record (Polar/Paddle) and build the paid tier; if NZ pull is thin, actively test Australia (NSW/VIC) demand before deciding whether to double down or park.
+
+## Frozen until post-launch review (T-144, D-32)
 
 - **T-136: First paying customer**
   [Proposal](docs/proposals/2026-12-04-first-paying-customer.md); zoning site-finder judged no-go (4 Dec); direction shifted to "Shovels for NZ" plus scoped condition search + export:

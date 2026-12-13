@@ -7,9 +7,10 @@ name: National index
 # with the key, small layers from the ArcGIS services once), and the shares read only those files, so they make no
 # requests to LINZ and can run 20 at once. Free: this code repository is public (D-24).
 #
-# Monthly (D-27): on the 3rd of each month it builds with the defaults. Releases go to the private
-# aashtonnz/land-query-data (D-31) after national_compare.py checks; migrating the publish step off the legacy
-# laptop script (service/laptop/national_publish.sh) is tracked as T-141.
+# Monthly (D-27, D-31): on the 3rd of each month it builds with the defaults, compares the new index with the last
+# published `national-*` release on this repository (`national_compare.py`), and publishes a new release automatically
+# when every check passes. If a check fails it keeps the artifact (30 days) and waits for a person to review and
+# re-run with `publish_run`. Zero laptop dependency (T-141).
 
 on:
   schedule:
@@ -46,10 +47,14 @@ on:
         description: "Instead of building: merge the shares an earlier run built (its run id; shares are kept 3 days)"
         required: false
         default: ""
+      publish_run:
+        description: "Instead of building: publish the national-index artifact an earlier run built (its run id, kept 30 days) after a review"
+        required: false
+        default: ""
 
 permissions:
   contents: read
-  actions: read     # to fetch an earlier run's bulk download or shares (bulk_run, reuse_run, merge_run)
+  actions: read     # to fetch an earlier run's bulk download, shares or national-index (bulk_run, reuse_run, merge_run, publish_run)
 
 jobs:
   plan:
@@ -62,11 +67,11 @@ jobs:
       build: ${{ steps.s.outputs.build }}
     steps:
       - id: s
-        env: { N: "${{ inputs.shares || '40' }}", SOURCE: "${{ inputs.source || 'bulk' }}", MERGE: "${{ inputs.merge_run }}" }
+        env: { N: "${{ inputs.shares || '40' }}", SOURCE: "${{ inputs.source || 'bulk' }}", MERGE: "${{ inputs.merge_run }}", PUB: "${{ inputs.publish_run }}" }
         run: |
           python3 -c "import json, os; print('shares=' + json.dumps(list(range(int(os.environ['N'])))))" >> "$GITHUB_OUTPUT"
           echo "n=$N" >> "$GITHUB_OUTPUT"; echo "source=$SOURCE" >> "$GITHUB_OUTPUT"
-          if [ -z "$MERGE" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$PUB$MERGE" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
 
   bulk:
     needs: plan
@@ -209,8 +214,10 @@ jobs:
     needs: [plan, share]
     # runs after the shares whether or not the bulk job before them was skipped (a skipped job upstream would skip this
     # one too: run 42774512412 built every share and merged nothing), or alone on an earlier run's shares (merge_run)
-    if: always() && (needs.share.result == 'success' || inputs.merge_run != '')
+    if: always() && inputs.publish_run == '' && (needs.share.result == 'success' || inputs.merge_run != '')
     runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.compare.outputs.passed }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -228,3 +235,52 @@ jobs:
           python3 pipeline/national_merge.py shares nz "${{ needs.plan.outputs.n }}"
       - uses: actions/upload-artifact@v4
         with: { name: national-index, path: nz/, retention-days: 30 }
+      - name: Compare with the last published index
+        id: compare
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tag=$(gh release list --repo "${{ github.repository }}" --limit 100 --json tagName --jq '[.[] | select(.tagName | startswith("national-"))][0].tagName // ""')
+          if [ -z "$tag" ]; then
+            echo "no published index yet: the first is published by a person after a review"
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release download "$tag" --repo "${{ github.repository }}" --pattern index.parquet --dir last
+          if python3 pipeline/national_compare.py last/index.parquet nz/index.parquet; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::differs from $tag beyond a month of changes: not published; review the artifact and re-run with publish_run=${{ github.run_id }}"
+          fi
+
+  publish:
+    # runs on manual review (publish_run: an earlier build's run id) or automatically on the monthly schedule when
+    # national_compare.py passed (D-27, D-31, T-141); zero laptop dependency
+    needs: merge
+    if: always() && (inputs.publish_run != '' || (github.event_name == 'schedule' && needs.merge.result == 'success' && needs.merge.outputs.passed == 'true'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the public national-* release on this repository
+      actions: read     # download the national-index artifact from inputs.publish_run
+    env: { RUN: "${{ inputs.publish_run || github.run_id }}" }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: national-index, path: nz, run-id: "${{ env.RUN }}", github-token: "${{ github.token }}" }
+      - uses: actions/checkout@v4
+        with: { path: code }
+      - name: Verify no title references or types remain (T-106)
+        run: pip install -q pyarrow && python3 code/pipeline/public_strip.py nz
+      - name: Publish national release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          commit=$(python3 -c "import json; print(json.load(open('nz/provenance.json'))['commit'])")
+          tag="national-$(date -u +%Y-%m-%d)-$RUN"
+          notes="Every primary parcel in New Zealand, from LINZ data (CC BY 4.0; attribute Land Information New Zealand) with district boundaries from Stats NZ (CC BY 4.0; attribute Stats NZ) and elevation including Geographx's 8 m model. Built from $commit by run $RUN of ${{ github.repository }}. Each tile's sources are in provenance.json; columns: SOURCES.md; counts: run.json."
+          if gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "release $tag already exists"
+          else
+            gh release create "$tag" nz/index.parquet nz/provenance.json nz/run.json \
+              --repo "${{ github.repository }}" \
+              --title "National index $(date -u +%Y-%m-%d)" \
+              --notes "$notes"
+          fi
